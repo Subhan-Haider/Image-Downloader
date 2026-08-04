@@ -1,36 +1,41 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Image Downloader
+
+A modern, sleek web application built with Next.js that allows users to easily download images directly or scan webpages to extract and bulk-download multiple images.
+
+## Features
+
+- **Direct Downloads**: Paste any direct image URL (jpg, png, webp, etc.) to securely download it to your device without CORS issues.
+- **Webpage Scanning**: Paste a link to a regular webpage (like a blog or social media post) and the app will automatically scan the HTML to extract all available images.
+- **Bulk Image Selection**: View all extracted images in a clean grid, select multiple images at once, and download them with a single click.
+- **Premium UI/UX**: A dark-mode glassmorphism interface with smooth animations, ensuring a highly polished user experience.
+
+## Tech Stack
+
+- **Framework**: [Next.js](https://nextjs.org/) (React)
+- **Styling**: Vanilla CSS with modern flexbox/grid and glassmorphism techniques.
+- **HTML Parsing**: `cheerio` for robust backend webpage scraping.
 
 ## Getting Started
 
-First, run the development server:
+First, install the dependencies:
+
+```bash
+npm install
+```
+
+Then, run the development server:
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000) with your browser to see the application.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## API Routes
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- `POST /api/download`: Proxies an image URL and returns the image buffer with proper headers for downloading.
+- `POST /api/extract`: Accepts a webpage URL, fetches the HTML, and uses Cheerio to parse and extract `<img>`, `og:image`, and `twitter:image` tags.
 
-## Learn More
+## License
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+MIT
