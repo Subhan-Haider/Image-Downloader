@@ -3,125 +3,289 @@
 import { useState } from 'react';
 
 export default function Home() {
-  const [url, setUrl] = useState('');
+  const [urls, setUrls] = useState<string[]>(['']);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [preview, setPreview] = useState<string | null>(null);
 
+  // Bulk download state
+  const [extracting, setExtracting] = useState(false);
+  const [extractedImages, setExtractedImages] = useState<string[]>([]);
+  const [selectedImages, setSelectedImages] = useState<Set<string>>(new Set());
+
+  // Function to download a single image
+  const downloadSingleImage = async (imageUrl: string) => {
+    const response = await fetch('/api/download', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ url: imageUrl }),
+    });
+
+    if (!response.ok) {
+      const data = await response.json().catch(() => ({}));
+      throw new Error(data.error || 'Failed to download image');
+    }
+
+    const disposition = response.headers.get('Content-Disposition');
+    let filename = 'downloaded-image.jpg';
+    if (disposition && disposition.indexOf('filename=') !== -1) {
+      const filenameMatch = disposition.match(/filename="?([^"]+)"?/);
+      if (filenameMatch && filenameMatch.length === 2) {
+        filename = filenameMatch[1];
+      }
+    }
+
+    const blob = await response.blob();
+    const downloadUrl = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = downloadUrl;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    window.URL.revokeObjectURL(downloadUrl);
+  };
+
   const handleDownload = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!url.trim()) return;
+    const urlsToDownload = urls.filter(u => u.trim().length > 0);
+    if (urlsToDownload.length === 0) return;
 
     setLoading(true);
     setError('');
 
-    try {
-      const response = await fetch('/api/download', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ url }),
-      });
+    let successCount = 0;
+    let failCount = 0;
 
-      if (!response.ok) {
-        const data = await response.json().catch(() => ({}));
-        throw new Error(data.error || 'Failed to download image');
+    for (const singleUrl of urlsToDownload) {
+      try {
+        await downloadSingleImage(singleUrl);
+        successCount++;
+        await new Promise(resolve => setTimeout(resolve, 300));
+      } catch (err: any) {
+        console.error('Failed to download:', singleUrl, err);
+        failCount++;
       }
+    }
 
-      // Get the filename from the Content-Disposition header if available
-      const disposition = response.headers.get('Content-Disposition');
-      let filename = 'downloaded-image.jpg';
-      if (disposition && disposition.indexOf('filename=') !== -1) {
-        const filenameMatch = disposition.match(/filename="?([^"]+)"?/);
-        if (filenameMatch && filenameMatch.length === 2) {
-          filename = filenameMatch[1];
-        }
-      }
-
-      const blob = await response.blob();
-      const downloadUrl = window.URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = downloadUrl;
-      a.download = filename;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      window.URL.revokeObjectURL(downloadUrl);
-      
-    } catch (err: any) {
-      setError(err.message || 'An error occurred');
-    } finally {
-      setLoading(false);
+    setLoading(false);
+    if (failCount > 0) {
+      setError(`Downloaded ${successCount} images. ${failCount} failed.`);
     }
   };
 
-  const handleUrlChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const newUrl = e.target.value;
-    setUrl(newUrl);
+  const handleExtract = async () => {
+    const urlsToExtract = urls.filter(u => u.trim().length > 0);
+    if (urlsToExtract.length === 0) return;
+
+    setExtracting(true);
+    setError('');
+    setExtractedImages([]);
+    setSelectedImages(new Set());
+    setPreview(null);
+
+    let allImages: string[] = [];
+    let hasError = false;
+
+    for (const targetUrl of urlsToExtract) {
+      try {
+        const response = await fetch('/api/extract', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ url: targetUrl }),
+        });
+
+        if (response.ok) {
+          const data = await response.json();
+          if (data.images && data.images.length > 0) {
+            allImages = [...allImages, ...data.images];
+          }
+        } else {
+          hasError = true;
+        }
+      } catch (err) {
+        hasError = true;
+      }
+    }
     
-    // Basic validation to show preview
-    if (newUrl.match(/\.(jpeg|jpg|gif|png|webp|svg)/i) || newUrl.startsWith('https://')) {
-      setPreview(newUrl);
+    // Deduplicate
+    const uniqueImages = Array.from(new Set(allImages));
+    
+    if (uniqueImages.length > 0) {
+      setExtractedImages(uniqueImages);
+      if (hasError) {
+        setError('Found images, but some URLs failed to scan.');
+      }
+    } else {
+      setError('No images found on the provided pages.');
+    }
+    
+    setExtracting(false);
+  };
+
+  const handleDownloadSelected = async () => {
+    if (selectedImages.size === 0) return;
+    
+    setLoading(true);
+    setError('');
+
+    let successCount = 0;
+    let failCount = 0;
+
+    for (const imgUrl of Array.from(selectedImages)) {
+      try {
+        await downloadSingleImage(imgUrl);
+        successCount++;
+        // Slight delay to prevent browser locking up or hitting rate limits too fast
+        await new Promise(resolve => setTimeout(resolve, 300));
+      } catch (err) {
+        console.error('Failed to download:', imgUrl, err);
+        failCount++;
+      }
+    }
+
+    setLoading(false);
+    if (failCount > 0) {
+      setError(`Downloaded ${successCount} images. ${failCount} failed.`);
+    }
+  };
+
+  const toggleSelection = (imgUrl: string) => {
+    const newSelection = new Set(selectedImages);
+    if (newSelection.has(imgUrl)) {
+      newSelection.delete(imgUrl);
+    } else {
+      newSelection.add(imgUrl);
+    }
+    setSelectedImages(newSelection);
+  };
+
+  const handleUrlChange = (index: number, value: string) => {
+    const newUrls = [...urls];
+    newUrls[index] = value;
+    setUrls(newUrls);
+    setExtractedImages([]);
+    
+    const urlsToPreview = newUrls.filter(u => u.trim().length > 0);
+    if (urlsToPreview.length === 1 && urlsToPreview[0].match(/\.(jpeg|jpg|gif|png|webp|svg)/i)) {
+      setPreview(urlsToPreview[0]);
     } else {
       setPreview(null);
     }
   };
 
+  const addUrlField = () => {
+    setUrls([...urls, '']);
+  };
+
+  const removeUrlField = (index: number) => {
+    if (urls.length > 1) {
+      const newUrls = [...urls];
+      newUrls.splice(index, 1);
+      setUrls(newUrls);
+      
+      const urlsToPreview = newUrls.filter(u => u.trim().length > 0);
+      if (urlsToPreview.length === 1 && urlsToPreview[0].match(/\.(jpeg|jpg|gif|png|webp|svg)/i)) {
+        setPreview(urlsToPreview[0]);
+      } else {
+        setPreview(null);
+      }
+    }
+  };
+
+  const hasValidUrl = urls.some(u => u.trim().length > 0);
+
   return (
-    <main style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: '100vh', padding: '2rem', position: 'relative' }}>
+    <main style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'flex-start', minHeight: '100vh', padding: '2rem', position: 'relative' }}>
       <div className="bg-glow"></div>
       
-      <div className="animate-slide-up" style={{ textAlign: 'center', marginBottom: '3rem', zIndex: 1 }}>
+      <div className="animate-slide-up" style={{ textAlign: 'center', marginBottom: '3rem', zIndex: 1, marginTop: '5vh' }}>
         <h1>
           Image <span className="text-gradient">Downloader</span>
         </h1>
         <p style={{ maxWidth: '600px', margin: '0 auto' }}>
-          Paste any image URL below to download it directly to your device. Fast, secure, and beautiful.
+          Paste any image or webpage URLs below to download directly to your device.
         </p>
       </div>
 
       <div className="glass-panel animate-slide-up delay-1" style={{ width: '100%', maxWidth: '700px', zIndex: 1 }}>
         <form onSubmit={handleDownload} style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
-          <div>
-            <input
-              type="url"
-              placeholder="https://example.com/image.jpg"
-              value={url}
-              onChange={handleUrlChange}
-              className="input-premium"
-              required
-            />
+          
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+            {urls.map((url, index) => (
+              <div key={index} style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
+                <input
+                  type="url"
+                  placeholder="https://example.com/image.jpg or webpage"
+                  value={url}
+                  onChange={(e) => handleUrlChange(index, e.target.value)}
+                  className="input-premium"
+                  style={{ flex: 1 }}
+                  required={urls.length === 1}
+                />
+                {urls.length > 1 && (
+                  <button 
+                    type="button" 
+                    onClick={() => removeUrlField(index)}
+                    style={{ background: 'transparent', border: 'none', color: 'rgba(255,255,255,0.5)', cursor: 'pointer', padding: '0.5rem' }}
+                    title="Remove URL"
+                  >
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                      <line x1="18" y1="6" x2="6" y2="18"></line>
+                      <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                  </button>
+                )}
+              </div>
+            ))}
+            
+            <button 
+              type="button" 
+              onClick={addUrlField}
+              style={{ 
+                background: 'transparent', 
+                border: '1px dashed rgba(255,255,255,0.2)', 
+                color: 'rgba(255,255,255,0.7)', 
+                padding: '0.75rem', 
+                borderRadius: '8px',
+                cursor: 'pointer',
+                display: 'flex',
+                justifyContent: 'center',
+                alignItems: 'center',
+                gap: '0.5rem',
+                transition: 'all 0.2s',
+                marginTop: '0.5rem'
+              }}
+              onMouseOver={(e) => e.currentTarget.style.borderColor = 'rgba(255,255,255,0.4)'}
+              onMouseOut={(e) => e.currentTarget.style.borderColor = 'rgba(255,255,255,0.2)'}
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <line x1="12" y1="5" x2="12" y2="19"></line>
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+              </svg>
+              Add another URL
+            </button>
           </div>
           
-          <button 
-            type="submit" 
-            className="btn btn-primary"
-            disabled={loading || !url.trim()}
-          >
-            {loading ? (
-              <>
-                <svg className="spinner" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <line x1="12" y1="2" x2="12" y2="6"></line>
-                  <line x1="12" y1="18" x2="12" y2="22"></line>
-                  <line x1="4.93" y1="4.93" x2="7.76" y2="7.76"></line>
-                  <line x1="16.24" y1="16.24" x2="19.07" y2="19.07"></line>
-                  <line x1="2" y1="12" x2="6" y2="12"></line>
-                  <line x1="18" y1="12" x2="22" y2="12"></line>
-                  <line x1="4.93" y1="19.07" x2="7.76" y2="16.24"></line>
-                  <line x1="16.24" y1="7.76" x2="19.07" y2="4.93"></line>
-                </svg>
-                Downloading...
-              </>
-            ) : (
-              <>
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                  <polyline points="7 10 12 15 17 10"></polyline>
-                  <line x1="12" y1="15" x2="12" y2="3"></line>
-                </svg>
-                Download Image
-              </>
-            )}
-          </button>
+          <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap' }}>
+            <button 
+              type="submit" 
+              className="btn btn-primary"
+              style={{ flex: '1 1 200px', display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '54px' }}
+              disabled={loading || extracting || !hasValidUrl}
+            >
+              {loading ? 'Downloading...' : 'Download URL directly'}
+            </button>
+            <button 
+              type="button" 
+              onClick={handleExtract}
+              className="btn btn-secondary"
+              style={{ flex: '1 1 200px', background: 'rgba(255,255,255,0.1)', display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '54px' }}
+              disabled={loading || extracting || !hasValidUrl}
+            >
+              {extracting ? 'Scanning...' : 'Scan Webpage for Images'}
+            </button>
+          </div>
         </form>
 
         {error && (
@@ -130,8 +294,8 @@ export default function Home() {
           </div>
         )}
 
-        {preview && !error && (
-          <div className="animate-slide-up delay-2">
+        {preview && !error && extractedImages.length === 0 && (
+          <div className="animate-slide-up delay-2" style={{ marginTop: '2rem' }}>
             <img 
               src={preview} 
               alt="Preview" 
@@ -141,6 +305,73 @@ export default function Home() {
           </div>
         )}
       </div>
+
+      {extractedImages.length > 0 && (
+        <div className="glass-panel animate-slide-up delay-2" style={{ width: '100%', maxWidth: '1000px', zIndex: 1, marginTop: '2rem' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
+            <h3 style={{ margin: 0 }}>Found {extractedImages.length} Images</h3>
+            <div style={{ display: 'flex', gap: '1rem' }}>
+              <button 
+                className="btn btn-secondary" 
+                style={{ padding: '0.5rem 1rem', fontSize: '0.9rem' }}
+                onClick={() => setSelectedImages(new Set(extractedImages))}
+              >
+                Select All
+              </button>
+              <button 
+                className="btn btn-secondary" 
+                style={{ padding: '0.5rem 1rem', fontSize: '0.9rem' }}
+                onClick={() => setSelectedImages(new Set())}
+              >
+                Clear
+              </button>
+              <button 
+                className="btn btn-primary"
+                style={{ padding: '0.5rem 1rem', fontSize: '0.9rem' }}
+                disabled={selectedImages.size === 0 || loading}
+                onClick={handleDownloadSelected}
+              >
+                {loading ? 'Downloading...' : `Download Selected (${selectedImages.size})`}
+              </button>
+            </div>
+          </div>
+          
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))', gap: '1rem' }}>
+            {extractedImages.map((imgUrl, i) => {
+              const isSelected = selectedImages.has(imgUrl);
+              return (
+                <div 
+                  key={i} 
+                  onClick={() => toggleSelection(imgUrl)}
+                  style={{ 
+                    position: 'relative', 
+                    aspectRatio: '1', 
+                    borderRadius: '8px', 
+                    overflow: 'hidden', 
+                    cursor: 'pointer',
+                    border: isSelected ? '3px solid var(--accent)' : '3px solid transparent',
+                    background: 'rgba(0,0,0,0.2)'
+                  }}
+                >
+                  <img 
+                    src={imgUrl} 
+                    alt={`Extracted ${i}`} 
+                    style={{ width: '100%', height: '100%', objectFit: 'cover' }} 
+                    onError={(e) => {
+                      (e.target as HTMLImageElement).src = 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><rect width="100" height="100" fill="%23333"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="white" font-family="sans-serif">Error</text></svg>';
+                    }}
+                  />
+                  {isSelected && (
+                    <div style={{ position: 'absolute', top: '8px', right: '8px', background: 'var(--accent)', color: 'white', borderRadius: '50%', width: '24px', height: '24px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 'bold' }}>
+                      ✓
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
     </main>
   );
 }
