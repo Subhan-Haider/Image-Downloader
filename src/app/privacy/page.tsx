@@ -21,6 +21,11 @@ export default function PrivacyPolicy() {
         Our service may interact with third-party websites to fetch images. We are not responsible for the privacy practices of these external sites.
       </p>
 
+      <h2 style={{ marginTop: '2rem', marginBottom: '1rem' }}>4. Contact Us</h2>
+      <p style={{ marginBottom: '1rem' }}>
+        If you have any questions about this Privacy Policy, please contact us at <a href="mailto:support@subhan.tech" style={{ color: 'var(--accent)', textDecoration: 'underline' }}>support@subhan.tech</a>.
+      </p>
+
       <div style={{ marginTop: '4rem' }}>
         <Link href="/" className="btn btn-secondary">
           Back to Home

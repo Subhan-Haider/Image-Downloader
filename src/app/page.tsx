@@ -385,6 +385,7 @@ function HomeContent() {
       <footer style={{ marginTop: '4rem', paddingBottom: '2rem', textAlign: 'center', opacity: 0.7, fontSize: '0.9rem', display: 'flex', gap: '1.5rem', justifyContent: 'center', width: '100%' }}>
         <a href="/privacy" style={{ color: 'inherit', textDecoration: 'underline' }}>Privacy Policy</a>
         <a href="/terms" style={{ color: 'inherit', textDecoration: 'underline' }}>Terms of Service</a>
+        <a href="mailto:support@subhan.tech" style={{ color: 'inherit', textDecoration: 'underline' }}>Contact Support</a>
       </footer>
     </main>
   );

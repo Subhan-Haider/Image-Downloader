@@ -21,6 +21,11 @@ export default function TermsOfService() {
         The service is provided "as is" without any warranty of any kind. We do not guarantee that the service will always be available or error-free.
       </p>
 
+      <h2 style={{ marginTop: '2rem', marginBottom: '1rem' }}>4. Contact Us</h2>
+      <p style={{ marginBottom: '1rem' }}>
+        If you have any questions about these Terms of Service, please contact us at <a href="mailto:support@subhan.tech" style={{ color: 'var(--accent)', textDecoration: 'underline' }}>support@subhan.tech</a>.
+      </p>
+
       <div style={{ marginTop: '4rem' }}>
         <Link href="/" className="btn btn-secondary">
           Back to Home
