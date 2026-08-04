@@ -196,10 +196,10 @@ export default function Home() {
   const hasValidUrl = urls.some(u => u.trim().length > 0);
 
   return (
-    <main style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'flex-start', minHeight: '100vh', padding: '2rem', position: 'relative' }}>
+    <main className="main-container">
       <div className="bg-glow"></div>
       
-      <div className="animate-slide-up" style={{ textAlign: 'center', marginBottom: '3rem', zIndex: 1, marginTop: '5vh' }}>
+      <div className="animate-slide-up" style={{ textAlign: 'center', marginBottom: '3rem', zIndex: 1, marginTop: '5vh', padding: '0 1rem' }}>
         <h1>
           Image <span className="text-gradient">Downloader</span>
         </h1>
@@ -267,7 +267,7 @@ export default function Home() {
             </button>
           </div>
           
-          <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap' }}>
+          <div className="btn-group">
             <button 
               type="submit" 
               className="btn btn-primary"
