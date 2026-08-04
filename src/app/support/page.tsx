@@ -2,7 +2,7 @@ import Link from 'next/link';
 
 export default function SupportPage() {
   return (
-    <main className="main-container" style={{ padding: '4rem 2rem', maxWidth: '800px', margin: '0 auto', display: 'block' }}>
+    <main className="main-container" style={{ padding: '4rem 2rem', maxWidth: '800px', margin: '0 auto', display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center' }}>
       <h1 style={{ marginBottom: '2rem' }}>Support</h1>
       <p style={{ marginBottom: '2rem' }}>
         Have questions or need help? Fill out the form below and our support team will get back to you.
@@ -11,7 +11,7 @@ export default function SupportPage() {
       <form 
         action="https://server.lootops.me/api/forms/submit/d76de691-0059-4f47-ac3d-602f82d0aa35" 
         method="POST"
-        style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem', maxWidth: '500px' }}
+        style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem', width: '100%', maxWidth: '500px', textAlign: 'left' }}
       >
         <div>
           <label htmlFor="name" style={{ display: 'block', marginBottom: '0.5rem', opacity: 0.8 }}>Your Name</label>
@@ -48,7 +48,7 @@ export default function SupportPage() {
           ></textarea>
         </div>
         
-        <button type="submit" className="btn btn-primary" style={{ marginTop: '1rem', width: 'fit-content' }}>
+        <button type="submit" className="btn btn-primary" style={{ marginTop: '1rem', width: '100%' }}>
           Submit
         </button>
       </form>
