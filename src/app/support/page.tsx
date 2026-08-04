@@ -1,11 +1,11 @@
 import Link from 'next/link';
 
-export default function ContactPage() {
+export default function SupportPage() {
   return (
     <main className="main-container" style={{ padding: '4rem 2rem', maxWidth: '800px', margin: '0 auto', display: 'block' }}>
-      <h1 style={{ marginBottom: '2rem' }}>Contact Us</h1>
+      <h1 style={{ marginBottom: '2rem' }}>Support</h1>
       <p style={{ marginBottom: '2rem' }}>
-        Have questions or feedback? Fill out the form below and we'll get back to you.
+        Have questions or need help? Fill out the form below and our support team will get back to you.
       </p>
 
       <form 
