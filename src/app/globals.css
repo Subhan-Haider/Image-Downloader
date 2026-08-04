@@ -191,6 +191,41 @@ p {
   flex-wrap: wrap;
 }
 
+.btn-secondary {
+  background: rgba(255, 255, 255, 0.1);
+  color: white;
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.15);
+  transform: translateY(-2px);
+}
+
+.btn-layout {
+  flex: 1 1 200px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 54px;
+}
+
+.btn-small {
+  padding: 0.5rem 1rem;
+  font-size: 0.9rem;
+}
+
+.results-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.5rem;
+}
+
+.btn-group-small {
+  display: flex;
+  gap: 1rem;
+}
+
 @media (max-width: 768px) {
   .main-container {
     padding: 1rem;
@@ -218,5 +253,21 @@ p {
 
   .btn-group {
     flex-direction: column;
+  }
+  
+  .results-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+  
+  .btn-group-small {
+    flex-wrap: wrap;
+    width: 100%;
+  }
+  
+  .btn-small {
+    flex: 1 1 auto;
+    text-align: center;
   }
 }

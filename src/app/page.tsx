@@ -270,8 +270,7 @@ export default function Home() {
           <div className="btn-group">
             <button 
               type="submit" 
-              className="btn btn-primary"
-              style={{ flex: '1 1 200px', display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '54px' }}
+              className="btn btn-primary btn-layout"
               disabled={loading || extracting || !hasValidUrl}
             >
               {loading ? 'Downloading...' : 'Download URL directly'}
@@ -279,8 +278,7 @@ export default function Home() {
             <button 
               type="button" 
               onClick={handleExtract}
-              className="btn btn-secondary"
-              style={{ flex: '1 1 200px', background: 'rgba(255,255,255,0.1)', display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '54px' }}
+              className="btn btn-secondary btn-layout"
               disabled={loading || extracting || !hasValidUrl}
             >
               {extracting ? 'Scanning...' : 'Scan Webpage for Images'}
@@ -308,26 +306,23 @@ export default function Home() {
 
       {extractedImages.length > 0 && (
         <div className="glass-panel animate-slide-up delay-2" style={{ width: '100%', maxWidth: '1000px', zIndex: 1, marginTop: '2rem' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
+          <div className="results-header">
             <h3 style={{ margin: 0 }}>Found {extractedImages.length} Images</h3>
-            <div style={{ display: 'flex', gap: '1rem' }}>
+            <div className="btn-group-small">
               <button 
-                className="btn btn-secondary" 
-                style={{ padding: '0.5rem 1rem', fontSize: '0.9rem' }}
+                className="btn btn-secondary btn-small" 
                 onClick={() => setSelectedImages(new Set(extractedImages))}
               >
                 Select All
               </button>
               <button 
-                className="btn btn-secondary" 
-                style={{ padding: '0.5rem 1rem', fontSize: '0.9rem' }}
+                className="btn btn-secondary btn-small" 
                 onClick={() => setSelectedImages(new Set())}
               >
                 Clear
               </button>
               <button 
-                className="btn btn-primary"
-                style={{ padding: '0.5rem 1rem', fontSize: '0.9rem' }}
+                className="btn btn-primary btn-small"
                 disabled={selectedImages.size === 0 || loading}
                 onClick={handleDownloadSelected}
               >
