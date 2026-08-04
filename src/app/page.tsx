@@ -1,8 +1,11 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect, Suspense } from 'react';
+import { useSearchParams } from 'next/navigation';
 
-export default function Home() {
+function HomeContent() {
+  const searchParams = useSearchParams();
+  const urlParam = searchParams.get('url');
   const [urls, setUrls] = useState<string[]>(['']);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -12,6 +15,16 @@ export default function Home() {
   const [extracting, setExtracting] = useState(false);
   const [extractedImages, setExtractedImages] = useState<string[]>([]);
   const [selectedImages, setSelectedImages] = useState<Set<string>>(new Set());
+
+  useEffect(() => {
+    if (urlParam) {
+      setUrls([urlParam]);
+      if (searchParams.get('auto') === 'true') {
+        handleExtract([urlParam]);
+      }
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [urlParam, searchParams]);
 
   // Function to download a single image
   const downloadSingleImage = async (imageUrl: string) => {
@@ -74,8 +87,9 @@ export default function Home() {
     }
   };
 
-  const handleExtract = async () => {
-    const urlsToExtract = urls.filter(u => u.trim().length > 0);
+  const handleExtract = async (overrideUrls?: string[]) => {
+    const targetUrls = overrideUrls && overrideUrls.length > 0 ? overrideUrls : urls;
+    const urlsToExtract = targetUrls.filter(u => u.trim().length > 0);
     if (urlsToExtract.length === 0) return;
 
     setExtracting(true);
@@ -368,5 +382,13 @@ export default function Home() {
         </div>
       )}
     </main>
+  );
+}
+
+export default function Home() {
+  return (
+    <Suspense fallback={<div className="main-container" style={{ justifyContent: 'center' }}>Loading...</div>}>
+      <HomeContent />
+    </Suspense>
   );
 }

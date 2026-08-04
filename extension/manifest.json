@@ -1,0 +1,28 @@
+{
+  "manifest_version": 3,
+  "name": "Image Downloader Scanner",
+  "version": "1.0",
+  "description": "Quickly scan the current webpage for images and download them directly.",
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "downloads",
+    "contextMenus"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "icons": {
+    "16": "icon.png",
+    "48": "icon.png",
+    "128": "icon.png"
+  },
+  "action": {
+    "default_icon": "icon.png",
+    "default_title": "Scan Page for Images",
+    "default_popup": "popup.html"
+  }
+}
