@@ -291,7 +291,7 @@ function HomeContent() {
             </button>
             <button 
               type="button" 
-              onClick={handleExtract}
+              onClick={() => handleExtract()}
               className="btn btn-secondary btn-layout"
               disabled={loading || extracting || !hasValidUrl}
             >
@@ -381,6 +381,11 @@ function HomeContent() {
           </div>
         </div>
       )}
+
+      <footer style={{ marginTop: '4rem', paddingBottom: '2rem', textAlign: 'center', opacity: 0.7, fontSize: '0.9rem', display: 'flex', gap: '1.5rem', justifyContent: 'center', width: '100%' }}>
+        <a href="/privacy" style={{ color: 'inherit', textDecoration: 'underline' }}>Privacy Policy</a>
+        <a href="/terms" style={{ color: 'inherit', textDecoration: 'underline' }}>Terms of Service</a>
+      </footer>
     </main>
   );
 }
