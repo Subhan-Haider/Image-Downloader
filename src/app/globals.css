@@ -251,6 +251,10 @@ p {
     width: 100%;
   }
 
+  .btn-layout {
+    flex: none;
+  }
+
   .btn-group {
     flex-direction: column;
   }
