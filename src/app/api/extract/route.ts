@@ -55,7 +55,7 @@ export async function POST(req: NextRequest) {
     addUrl($('meta[name="twitter:image"]').attr('content'));
 
     // Extract all img tags
-    $('img').each((_, el: any) => {
+    $('img').each((_: any, el: any) => {
       addUrl($(el).attr('src'));
       addUrl($(el).attr('data-src')); // Lazy loaded images
     });
