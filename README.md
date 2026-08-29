@@ -1,6 +1,12 @@
-# 🖼️ Image Downloader
+<p align="center">
+  <img src="https://raw.githubusercontent.com/Subhan-Haider/Image-Downloader/master/src/app/icon.png" width="128" alt="Image Downloader Icon">
+</p>
 
-> A modern, fast, and privacy-focused web application for downloading images directly from URLs or extracting images from entire webpages.
+<h1 align="center">Image Downloader</h1>
+
+<p align="center">
+  A modern, fast, and powerful web application for downloading images directly from URLs or extracting and bulk-downloading images from webpages.
+</p>
 
 <p align="center">
   <a href="https://image.subhan.tech/">
@@ -19,11 +25,15 @@
 
 ## 🚀 Live Demo
 
-Try **Image Downloader** online:
+Try **Image Downloader** directly in your browser:
 
-**[Open Image Downloader →](https://image.subhan.tech/)**
+<p align="center">
+  <a href="https://image.subhan.tech/">
+    <strong>Open Image Downloader →</strong>
+  </a>
+</p>
 
-No installation is required to try the web application.
+No installation is required to use the online version.
 
 ---
 
@@ -33,87 +43,120 @@ No installation is required to try the web application.
 
 Paste a direct image URL and download the image to your device.
 
-Supports common formats such as:
+Supported formats can include:
 
 * JPG / JPEG
 * PNG
 * WebP
 * GIF
 * SVG
-* And other browser-supported image formats
+* Other browser-supported image formats
 
-The backend proxy helps handle common browser CORS restrictions when retrieving remote images.
+The server-side download endpoint can proxy remote images to help handle common browser CORS restrictions.
+
+---
 
 ### 🌐 Webpage Image Extraction
 
-Enter a webpage URL and automatically scan its HTML for available images.
+Paste a webpage URL and let Image Downloader scan its HTML for available images.
 
-The extractor looks for:
+The extractor searches for common image sources, including:
 
 * `<img>` elements
-* Open Graph `og:image`
-* Twitter Card `twitter:image`
+* Open Graph images
+* Twitter Card images
 
-### 📦 Bulk Image Downloads
+Example:
 
-After scanning a webpage:
+```html
+<img src="image.jpg">
+```
 
-* View extracted images in a responsive grid
+```html
+<meta property="og:image" content="image.jpg">
+```
+
+```html
+<meta name="twitter:image" content="image.jpg">
+```
+
+---
+
+### 📦 Bulk Image Selection
+
+After scanning a webpage, extracted images are displayed in a clean grid.
+
+You can:
+
+* Preview images
 * Select individual images
 * Select multiple images
+* Select or deselect images
 * Download selected images
 * Quickly manage large collections of images
 
-### 🎨 Modern UI
+---
 
-Designed with a polished dark interface featuring:
+### 🎨 Premium UI/UX
 
-* Glassmorphism
-* Responsive layouts
-* Smooth animations
-* Clean image previews
-* Modern controls
-* Mobile-friendly design
+Image Downloader features a modern dark interface designed for a smooth experience.
+
+The interface includes:
+
+* 🌑 Dark-mode design
+* ✨ Glassmorphism effects
+* 🎞️ Smooth animations
+* 📱 Responsive layout
+* 🖼️ Image previews
+* 📊 Scan progress
+* ⚡ Fast interactions
+* 🧩 Clean and minimal controls
 
 ---
 
 ## 🛠️ Tech Stack
 
-| Technology      | Purpose                    |
-| --------------- | -------------------------- |
-| **Next.js**     | Full-stack React framework |
-| **React**       | User interface             |
-| **Vanilla CSS** | Styling and responsive UI  |
-| **Cheerio**     | Server-side HTML parsing   |
-| **Node.js**     | Backend runtime            |
+| Technology      | Purpose                        |
+| --------------- | ------------------------------ |
+| **Next.js**     | Full-stack React framework     |
+| **React**       | User interface                 |
+| **Vanilla CSS** | Styling and responsive layouts |
+| **Cheerio**     | Server-side HTML parsing       |
+| **Node.js**     | Backend runtime                |
 
 ---
 
-## 📡 API Routes
+## 📡 API
+
+Image Downloader provides backend API routes for downloading images and extracting images from webpages.
 
 ### `POST /api/download`
 
-Downloads an image from a supplied URL through the server.
+Proxies an image URL through the server and returns the image for downloading.
 
-**Purpose:**
+#### Purpose
 
 * Fetch remote images
-* Avoid common browser CORS restrictions
-* Return the image with appropriate download headers
+* Help handle common browser CORS restrictions
+* Return the image with download headers
+* Support remote image URLs
+
+---
 
 ### `POST /api/extract`
 
-Extracts images from a webpage.
+Fetches a webpage and extracts available image URLs.
 
-The endpoint:
+#### Process
 
-1. Receives a webpage URL
-2. Fetches the webpage HTML
-3. Parses the HTML with Cheerio
-4. Finds image sources
-5. Returns the extracted image URLs
+1. Receive a webpage URL.
+2. Fetch the webpage HTML.
+3. Parse the HTML using Cheerio.
+4. Search for image elements and metadata.
+5. Resolve image URLs.
+6. Return the extracted results.
 
-It supports:
+The extractor checks for:
 
 ```html
 <img src="...">
@@ -132,15 +175,17 @@ It supports:
 ## 📂 Project Structure
 
 ```text
-image-downloader/
-├── app/
-│   ├── api/
-│   │   ├── download/
-│   │   │   └── route.*
-│   │   └── extract/
-│   │       └── route.*
-│   ├── page.*
-│   └── ...
+Image-Downloader/
+├── src/
+│   └── app/
+│       ├── api/
+│       │   ├── download/
+│       │   │   └── route.*
+│       │   └── extract/
+│       │       └── route.*
+│       ├── icon.png
+│       ├── page.*
+│       └── ...
 ├── public/
 │   └── ...
 ├── package.json
@@ -149,7 +194,7 @@ image-downloader/
 └── ...
 ```
 
-> The exact structure may vary depending on your current Next.js configuration.
+> The exact structure may vary depending on the current Next.js configuration.
 
 ---
 
@@ -157,17 +202,26 @@ image-downloader/
 
 ### Prerequisites
 
-Make sure you have installed:
+Make sure you have the following installed:
 
-* Node.js
-* npm
+* **Node.js**
+* **npm**
+
+---
 
 ### 1. Clone the Repository
 
 ```bash
 git clone https://github.com/Subhan-Haider/Image-Downloader.git
+```
+
+Navigate into the project:
+
+```bash
 cd Image-Downloader
 ```
+
+---
 
 ### 2. Install Dependencies
 
@@ -175,15 +229,19 @@ cd Image-Downloader
 npm install
 ```
 
+---
+
 ### 3. Start the Development Server
 
 ```bash
 npm run dev
 ```
 
+---
+
 ### 4. Open the Application
 
-Visit:
+Open your browser and visit:
 
 ```text
 http://localhost:3000
@@ -193,7 +251,7 @@ http://localhost:3000
 
 ## 🏗️ Production Build
 
-Create a production build:
+Create an optimized production build:
 
 ```bash
 npm run build
@@ -207,13 +265,33 @@ npm start
 
 ---
 
-## 🔐 Privacy & Security
+## ⚙️ Environment Variables
+
+If your deployment requires environment variables, create a `.env.local` file:
+
+```env
+# Add your environment variables here
+```
+
+Do not commit secrets, API keys, or private credentials to the repository.
+
+---
+
+## 🔒 Privacy & Security
 
 Image Downloader is designed to process URLs through the application's backend when necessary.
 
-When using the application, only submit URLs and content that you are authorized to access or download.
+Only submit URLs and content that you are authorized to access or download.
 
-The application should not be used to bypass authentication, paywalls, access controls, or other restrictions.
+The application is **not intended to bypass**:
+
+* Authentication
+* Paywalls
+* Access controls
+* Private content
+* Website security restrictions
+
+Users are responsible for ensuring that downloaded content can legally and appropriately be accessed and used.
 
 ---
 
@@ -221,30 +299,36 @@ The application should not be used to bypass authentication, paywalls, access co
 
 Some websites may prevent automated requests or image extraction.
 
-Results can vary depending on:
+Extraction results can vary depending on:
 
 * Website security settings
-* Robots restrictions
 * Authentication requirements
 * JavaScript-rendered content
 * Hotlink protection
+* Robots restrictions
 * Network availability
-* Image URL accessibility
+* Image accessibility
+* Website-specific HTML structure
 
-The extractor primarily works with image URLs available in the webpage's HTML.
+The current extractor primarily works with image URLs that are available in the webpage's HTML or supported metadata.
 
 ---
 
 ## 🗺️ Roadmap
 
+Future improvements may include:
+
 * [ ] ZIP export for bulk downloads
 * [ ] Image format conversion
 * [ ] Image compression
 * [ ] Download history
-* [ ] Improved image detection
+* [ ] Advanced image filtering
+* [ ] Image dimension filtering
 * [ ] Better support for dynamically loaded images
 * [ ] Drag-and-drop URLs
-* [ ] Advanced filtering by image type and dimensions
+* [ ] Duplicate image detection
+* [ ] Download all images with one click
+* [ ] Improved mobile experience
 * [ ] Dark/light theme options
 
 ---
@@ -253,11 +337,54 @@ The extractor primarily works with image URLs available in the webpage's HTML.
 
 Contributions, bug reports, and feature requests are welcome.
 
+### Contribute
+
 1. Fork the repository.
-2. Create a new branch.
+2. Create a new branch:
+
+```bash
+git checkout -b feature/my-feature
+```
+
 3. Make your changes.
 4. Test the application.
-5. Open a Pull Request.
+5. Commit your changes:
+
+```bash
+git commit -m "Add my feature"
+```
+
+6. Push your branch:
+
+```bash
+git push origin feature/my-feature
+```
+
+7. Open a Pull Request.
+
+---
+
+## 🐛 Bug Reports
+
+If you find a bug, please open a GitHub issue and include:
+
+* What you were trying to do
+* The URL or type of webpage involved, if appropriate
+* What happened
+* What you expected to happen
+* Browser and operating system
+* Relevant error messages or screenshots
+
+---
+
+## 📬 Support
+
+For questions, suggestions, or feature requests:
+
+* 📧 **Email:** [support@subhan.tech](mailto:support@subhan.tech)
+* 🐙 **GitHub:** [Subhan-Haider](https://github.com/Subhan-Haider)
+* 🌐 **Live Demo:** [image.subhan.tech](https://image.subhan.tech/)
+* 🔒 **Privacy Policy:** [subhan.tech/privacy](https://subhan.tech/privacy)
 
 ---
 
@@ -265,13 +392,17 @@ Contributions, bug reports, and feature requests are welcome.
 
 This project is licensed under the **MIT License**.
 
+You are free to use, modify, and distribute the software according to the terms of the license.
+
 ---
 
-## 👨‍💻 Author
+<p align="center">
+  <img src="https://raw.githubusercontent.com/Subhan-Haider/Image-Downloader/master/src/app/icon.png" width="64" alt="Image Downloader">
+</p>
 
-**Subhan Haider**
-
-Built with ❤️ using **Next.js, React, and Cheerio**.
+<p align="center">
+  Made with ❤️ by <strong>Subhan Haider</strong>
+</p>
 
 <p align="center">
   <a href="https://image.subhan.tech/">🚀 Live Demo</a>
