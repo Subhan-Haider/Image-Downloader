@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="https://raw.githubusercontent.com/Subhan-Haider/Image-Downloader/master/src/app/icon.png" width="128" alt="Image Downloader Icon">
+  <img src="https://github.com/user-attachments/assets/7588e803-0296-4531-bb72-0ed5899f6668" width="128" alt="Image Downloader Icon">
 </p>
 
 <h1 align="center">Image Downloader</h1>
@@ -397,7 +397,7 @@ You are free to use, modify, and distribute the software according to the terms 
 ---
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/Subhan-Haider/Image-Downloader/master/src/app/icon.png" width="64" alt="Image Downloader">
+  <img src="https://github.com/user-attachments/assets/7588e803-0296-4531-bb72-0ed5899f6668" width="64" alt="Image Downloader">
 </p>
 
 <p align="center">
